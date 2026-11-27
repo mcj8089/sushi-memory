@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1410">
+  <title>Sushi Sensei Memory — A Conveyor-Belt Matching Game</title>
+  <meta name="description" content="Match 39 handmade sushi plates across fourteen courses before the kitchen clock runs out, then out-match Head Chef Tanuki in the Final Order duel. A free browser memory game by Pipy Games.">
+  <link rel="canonical" href="https://pipygames.com/games/sushi-memory/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Pipy Games">
+  <meta property="og:title" content="Sushi Sensei Memory — A Conveyor-Belt Matching Game">
+  <meta property="og:description" content="Match 39 handmade sushi plates across fourteen courses, stack Streak Platter combos, then out-match Head Chef Tanuki in the Final Order duel.">
+  <meta property="og:url" content="https://pipygames.com/games/sushi-memory/">
+  <meta property="og:image" content="https://pipygames.com/games/sushi-memory/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sushi Sensei Memory — A Conveyor-Belt Matching Game">
+  <meta name="twitter:description" content="Match the plates. Stack the streak. Out-match Head Chef Tanuki.">
+  <meta name="twitter:image" content="https://pipygames.com/games/sushi-memory/og-cover.jpg">
+  <link rel="icon" type="image/png" href="assets/images/favicon.png">
+  <link rel="apple-touch-icon" href="assets/images/icon-192.png">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <canvas id="ambient" class="ambient" aria-hidden="true"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+
+    <!-- ============================================================ SPLASH -->
+    <section class="screen screen--splash" id="screen-splash">
+      <div class="screen__bg splash__bg" data-art="hero"></div>
+      <div class="screen__wash"></div>
+      <div class="splash">
+        <p class="splash__brand">Pipy Games</p>
+        <div class="logo logo--splash">
+          <span class="logo__nigiri" data-nigiri></span>
+          <h1 class="logo__title"><span>Sushi Sensei</span><span class="logo__title-2">Memory</span></h1>
+          <span class="logo__wings" data-crest></span>
+          <p class="logo__sub" data-i18n="app.subtitle"></p>
+        </div>
+        <p class="splash__tagline" data-i18n="app.tagline"></p>
+
+        <div class="splash__load" id="splash-load">
+          <p class="splash__line" id="splash-line" data-i18n="splash.loading">Rolling the first plates</p>
+          <div class="timer-track" id="splash-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-i18n-aria="splash.loading">
+            <span class="timer-track__groove"></span>
+            <span class="timer-track__fill" id="splash-fill"><span class="timer-track__wick"></span></span>
+          </div>
+          <p class="splash__percent" id="splash-percent">0%</p>
+        </div>
+
+        <button class="btn btn--primary btn--enter" id="btn-enter" type="button" disabled>
+          <span data-icon="play"></span><span data-i18n="app.enter"></span>
+        </button>
+        <p class="splash__hint" data-i18n="app.enterHint"></p>
+
+        <div class="splash__foot">
+          <p class="splash__health" data-i18n="app.health"></p>
+          <p class="splash__url"><span class="splash__url-dot"></span>pipygames.com</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== MENU -->
+    <section class="screen screen--menu" id="screen-menu">
+      <div class="screen__bg menu__bg" data-art="hero"></div>
+      <div class="menu__shade"></div>
+      <header class="menu__top">
+        <a class="brand" href="https://pipygames.com" target="_blank" rel="noopener" data-external>
+          <span class="brand__mark" data-nigiri></span>
+          <span class="brand__word">Pipy Games</span>
+        </a>
+        <div class="menu__tools">
+          <button class="icon-btn" id="btn-music" type="button" data-icon="music" data-i18n-aria="a11y.music" data-i18n-title="hud.music"></button>
+          <button class="icon-btn" id="btn-sfx" type="button" data-icon="sound" data-i18n-aria="a11y.sound" data-i18n-title="hud.sound"></button>
+          <button class="icon-btn" id="btn-settings" type="button" data-icon="gear" data-i18n-aria="a11y.settings" data-i18n-title="menu.settings"></button>
+        </div>
+      </header>
+
+      <div class="menu__stage">
+        <div class="menu__lead">
+          <div class="menu__lead-tex" data-art="parchment"></div>
+          <div class="menu__lead-inner">
+            <div class="logo logo--menu">
+              <span class="logo__nigiri logo__nigiri--sm" data-nigiri></span>
+              <h2 class="logo__title"><span>Sushi Sensei</span><span class="logo__title-2">Memory</span></h2>
+              <span class="logo__wings" data-crest></span>
+              <p class="logo__sub" data-i18n="app.subtitle"></p>
+            </div>
+
+            <p class="menu__chapter" id="menu-chapter"></p>
+
+            <div class="menu__actions">
+              <button class="btn btn--primary btn--play" id="btn-play" type="button">
+                <span class="btn__icon" data-icon="play"></span>
+                <span class="btn__label" id="play-label" data-i18n="menu.play"></span>
+              </button>
+              <div class="menu__row">
+                <button class="btn btn--ghost" id="btn-chapters" type="button">
+                  <span data-icon="chapters"></span><span data-i18n="menu.chapters"></span>
+                </button>
+                <button class="btn btn--ghost" id="btn-howto" type="button">
+                  <span data-icon="info"></span><span data-i18n="menu.howto"></span>
+                </button>
+                <button class="btn btn--ghost" id="btn-share-menu" type="button">
+                  <span data-icon="share"></span><span data-i18n="menu.share"></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="menu__meta">
+              <div class="plaque">
+                <span class="plaque__label" data-i18n="menu.best"></span>
+                <strong class="plaque__value" id="menu-best">0</strong>
+              </div>
+              <div class="menu__progress">
+                <p class="menu__progress-line"><span data-icon="star"></span><span id="menu-stars">0</span><span class="menu__sep">·</span><span id="menu-progress"></span></p>
+                <p class="menu__soundline" id="menu-soundline"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="menu__foot">
+        <span data-i18n="app.footer"></span>
+        <span class="menu__foot-dot">✦</span>
+        <span class="menu__health" data-i18n="app.health"></span>
+      </footer>
+    </section>
+
+    <!-- ========================================================== CHAPTERS -->
+    <section class="screen screen--chapters" id="screen-chapters">
+      <div class="screen__bg chapters__bg" data-art="hero"></div>
+      <div class="chapters__veil"></div>
+      <header class="chapters__top">
+        <button class="icon-btn" id="btn-chapters-back" type="button" data-icon="back" data-i18n-aria="common.back"></button>
+        <div class="chapters__heading">
+          <p class="eyebrow" data-i18n="levels.presents"></p>
+          <h2 class="screen-title" data-i18n="levels.title"></h2>
+          <p class="screen-sub" data-i18n="levels.subtitle"></p>
+        </div>
+        <div class="chapters__tally">
+          <p id="chapters-progress"></p>
+          <p class="chapters__stars"><span data-icon="star"></span><span id="chapters-stars">0</span></p>
+        </div>
+      </header>
+      <div class="chapters__scroll" id="chapters-scroll">
+        <div class="chapters__grid" id="chapter-grid"></div>
+        <p class="chapters__note" data-i18n="levels.note"></p>
+      </div>
+    </section>
+
+    <!-- ============================================================== GAME -->
+    <section class="screen screen--game" id="screen-game">
+      <div class="screen__bg game__bg" id="game-bg"></div>
+      <div class="game__veil"></div>
+
+      <header class="hud">
+        <button class="hud__pause" id="btn-pause" type="button" data-icon="pause" data-i18n-aria="a11y.pause"></button>
+        <div class="hud__chapter">
+          <p class="hud__roman" id="hud-roman"></p>
+          <div class="hud__chaptertext">
+            <h2 id="hud-name"></h2>
+            <p class="hud__meta"><span id="hud-difficulty"></span><span class="hud__dot">·</span><span id="hud-pairs"></span></p>
+          </div>
+        </div>
+        <div class="hud__stats">
+          <div class="hud__stat hud__stat--score">
+            <span class="hud__label" data-i18n="hud.score"></span>
+            <strong id="hud-score">0</strong>
+          </div>
+          <div class="hud__stat hud__stat--streak" id="hud-streak-stat" hidden>
+            <span class="hud__label" data-i18n="hud.streak"></span>
+            <strong id="hud-streak">×2</strong>
+          </div>
+          <div class="hud__stat" id="hud-turns-stat">
+            <span class="hud__label" data-i18n="hud.turns"></span>
+            <strong id="hud-turns">0</strong>
+          </div>
+          <div class="hud__stat hud__stat--time" id="hud-time-stat">
+            <span class="hud__label" data-i18n="hud.timerLabel"></span>
+            <strong id="hud-time">0:00</strong>
+            <span class="hud__timer"><span class="hud__timer-wick" id="time-wick"></span></span>
+          </div>
+        </div>
+        <button class="hud__hint" id="btn-hint" type="button" data-i18n-aria="a11y.hint" data-i18n-title="hud.hint">
+          <span data-icon="bulb"></span><span class="hud__hint-count" id="hint-count">3</span>
+        </button>
+      </header>
+
+      <div class="bossbar" id="boss-bar" hidden>
+        <div class="bossbar__portrait">
+          <img id="boss-portrait" alt="">
+          <span class="bossbar__crown" data-icon="crown"></span>
+        </div>
+        <div class="bossbar__body">
+          <div class="bossbar__row">
+            <span class="bossbar__name" data-i18n="boss.name"></span>
+            <span class="bossbar__phase" id="boss-phase" hidden data-i18n="boss.enraged"></span>
+            <span class="bossbar__seals" id="boss-seals"></span>
+          </div>
+          <div class="bossbar__track"><span class="bossbar__fill" id="boss-hp-fill"></span></div>
+        </div>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="board-frame" id="board-frame">
+          <div class="board" id="board" role="grid" aria-live="off"></div>
+        </div>
+        <div class="board-fog" id="board-fog" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+      </div>
+
+      <footer class="game__foot">
+        <p class="whisper" id="game-whisper" aria-live="polite"></p>
+        <div class="game__tools">
+          <button class="icon-btn icon-btn--sm" id="btn-music-game" type="button" data-icon="music" data-i18n-aria="a11y.music"></button>
+          <button class="icon-btn icon-btn--sm" id="btn-sfx-game" type="button" data-icon="sound" data-i18n-aria="a11y.sound"></button>
+        </div>
+      </footer>
+
+      <div class="skill-toast" id="skill-toast" hidden>
+        <span class="skill-toast__icon" id="skill-icon"></span>
+        <div>
+          <p class="skill-toast__title" id="skill-title"></p>
+          <p class="skill-toast__body" id="skill-body"></p>
+        </div>
+      </div>
+
+      <div class="tutorial" id="tutorial-layer" hidden></div>
+    </section>
+
+    <!-- ============================================================ MODALS -->
+    <div class="modal-root" id="modal-root" aria-hidden="true">
+      <div class="modal-backdrop" id="modal-backdrop"></div>
+
+      <section class="modal modal--pause" data-modal="pause" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+        <div class="panel panel--dark">
+          <button class="panel__close" type="button" data-close data-icon="close" data-i18n-aria="a11y.close"></button>
+          <p class="eyebrow" id="pause-eyebrow"></p>
+          <h2 class="panel__title" id="pause-title" data-i18n="pause.title"></h2>
+          <p class="panel__sub" data-i18n="pause.subtitle"></p>
+          <div class="pause__stats">
+            <div><span data-i18n="hud.score"></span><strong id="pause-score">0</strong></div>
+            <div><span data-i18n="hud.turns"></span><strong id="pause-turns">0</strong></div>
+            <div><span data-i18n="common.time"></span><strong id="pause-time">0:00</strong></div>
+          </div>
+          <div class="panel__actions">
+            <button class="btn btn--primary" id="btn-resume" type="button" data-icon="play" data-i18n="pause.resume"></button>
+            <button class="btn btn--ghost" id="btn-restart" type="button" data-i18n="pause.restart"></button>
+            <button class="btn btn--ghost" id="btn-pause-settings" type="button" data-icon="gear" data-i18n="pause.settings"></button>
+            <button class="btn btn--quiet" id="btn-quit" type="button" data-i18n="pause.quit"></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="modal modal--settings" data-modal="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="panel panel--dark panel--wide">
+          <button class="panel__close" type="button" data-close data-icon="close" data-i18n-aria="a11y.close"></button>
+          <p class="eyebrow">Pipy Games</p>
+          <h2 class="panel__title" id="settings-title" data-i18n="settings.title"></h2>
+          <div class="panel__divider" data-divider></div>
+
+          <div class="set-group">
+            <h3 class="set-group__title" data-i18n="settings.audio"></h3>
+            <div class="set-row">
+              <div class="set-row__text">
+                <h4 data-i18n="settings.music"></h4>
+                <p data-i18n="settings.musicVolume"></p>
+              </div>
+              <div class="set-row__controls">
+                <label class="switch"><input type="checkbox" id="set-music"><span class="switch__track"><span class="switch__thumb"></span></span></label>
+                <input type="range" id="set-music-vol" min="0" max="100" step="1" class="range">
+              </div>
+            </div>
+            <div class="set-row">
+              <div class="set-row__text">
+                <h4 data-i18n="settings.effects"></h4>
+                <p data-i18n="settings.sfxVolume"></p>
+              </div>
+              <div class="set-row__controls">
+                <label class="switch"><input type="checkbox" id="set-sfx"><span class="switch__track"><span class="switch__thumb"></span></span></label>
+                <input type="range" id="set-sfx-vol" min="0" max="100" step="1" class="range">
+              </div>
+            </div>
+          </div>
+
+          <div class="set-group">
+            <h3 class="set-group__title" data-i18n="settings.motion"></h3>
+            <div class="set-row">
+              <div class="set-row__text">
+                <h4 data-i18n="settings.reduceMotion"></h4>
+                <p data-i18n="settings.reduceMotionHint"></p>
+              </div>
+              <label class="switch"><input type="checkbox" id="set-reduced"><span class="switch__track"><span class="switch__thumb"></span></span></label>
+            </div>
+          </div>
+
+          <div class="set-group">
+            <h3 class="set-group__title" data-i18n="settings.tutorial"></h3>
+            <div class="set-row">
+              <div class="set-row__text">
+                <h4 data-i18n="settings.replayTutorial"></h4>
+                <p data-i18n="tutorial.hint"></p>
+              </div>
+              <button class="btn btn--small btn--ghost" id="btn-replay-tutorial" type="button" data-i18n="settings.replayTutorial"></button>
+            </div>
+          </div>
+
+          <div class="set-group">
+            <h3 class="set-group__title" data-i18n="settings.progress"></h3>
+            <div class="set-row">
+              <div class="set-row__text">
+                <h4 data-i18n="settings.reset"></h4>
+                <p data-i18n="settings.resetHint"></p>
+              </div>
+              <button class="btn btn--small btn--danger" id="btn-reset" type="button" data-i18n="settings.reset"></button>
+            </div>
+          </div>
+
+          <div class="set-about">
+            <p id="settings-credits"></p>
+            <p data-i18n="settings.privacy"></p>
+            <p class="set-about__lang" id="settings-lang"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="modal modal--howto" data-modal="howto" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+        <div class="panel panel--parchment panel--wide panel--scroll">
+          <button class="panel__close" type="button" data-close data-icon="close" data-i18n-aria="a11y.close"></button>
+          <p class="eyebrow" data-i18n="app.name"></p>
+          <h2 class="panel__title panel__title--ink" id="howto-title" data-i18n="howto.title"></h2>
+          <p class="panel__sub panel__sub--ink" data-i18n="howto.intro"></p>
+          <div class="panel__divider" data-divider></div>
+          <div class="howto">
+            <article class="howto__step">
+              <span class="howto__num">I</span>
+              <div><h3 data-i18n="howto.step1Title"></h3><p data-i18n="howto.step1Body"></p></div>
+            </article>
+            <article class="howto__step">
+              <span class="howto__num">II</span>
+              <div><h3 data-i18n="howto.step2Title"></h3><p data-i18n="howto.step2Body"></p></div>
+            </article>
+            <article class="howto__step">
+              <span class="howto__num">III</span>
+              <div><h3 data-i18n="howto.step3Title"></h3><p data-i18n="howto.step3Body"></p></div>
+            </article>
+            <article class="howto__step howto__step--boss">
+              <span class="howto__num">IV</span>
+              <div><h3 data-i18n="howto.step4Title"></h3><p data-i18n="howto.step4Body"></p></div>
+            </article>
+          </div>
+          <div class="howto__cols">
+            <div>
+              <h4 class="howto__label" data-i18n="howto.controls"></h4>
+              <p data-i18n="howto.keyboard"></p>
+              <p data-i18n="howto.touch"></p>
+            </div>
+            <div>
+              <h4 class="howto__label" data-i18n="howto.scoring"></h4>
+              <p data-i18n="howto.scoringBody"></p>
+            </div>
+          </div>
+          <div class="howto__bossnote">
+            <span data-icon="crown"></span>
+            <div><h4 data-i18n="howto.bossTitle"></h4><p data-i18n="howto.bossBody"></p></div>
+          </div>
+          <div class="panel__actions">
+            <button class="btn btn--primary" id="btn-howto-start" type="button" data-i18n="howto.start"></button>
+            <button class="btn btn--quiet-ink" id="btn-howto-replay" type="button" data-i18n="howto.replay"></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="modal modal--share" data-modal="share" role="dialog" aria-modal="true" aria-labelledby="share-title">
+        <div class="panel panel--dark panel--share">
+          <button class="panel__close" type="button" data-close data-icon="close" data-i18n-aria="a11y.close"></button>
+          <div class="share__head">
+            <div>
+              <p class="eyebrow" data-i18n="app.name"></p>
+              <h2 class="panel__title" id="share-title" data-i18n="share.title"></h2>
+              <p class="panel__sub" data-i18n="share.subtitle"></p>
+            </div>
+            <span class="share__seal" data-nigiri></span>
+          </div>
+          <div class="share__body">
+            <div class="share__preview">
+              <canvas id="share-canvas" width="1080" height="1350" aria-label="Share card preview"></canvas>
+              <span class="share__preview-tag" data-i18n="share.preview"></span>
+            </div>
+            <div class="share__controls">
+              <label class="field">
+                <span data-i18n="share.nickname"></span>
+                <input type="text" id="share-nickname" maxlength="18" autocomplete="nickname" data-i18n-placeholder="share.nicknamePlaceholder">
+              </label>
+              <label class="field">
+                <span data-i18n="share.caption"></span>
+                <textarea id="share-caption" rows="3"></textarea>
+              </label>
+              <div class="share__channels" id="share-channels"></div>
+              <p class="share__note" data-i18n="share.note"></p>
+              <div class="share__actions">
+                <button class="btn btn--primary" id="btn-download-card" type="button" data-icon="download" data-i18n="share.download"></button>
+                <button class="btn btn--ghost" id="btn-native-share" type="button" data-i18n="share.native"></button>
+              </div>
+              <div class="share__copyrow">
+                <button class="link-btn" id="btn-copy-caption" type="button" data-icon="copy" data-i18n="share.copy"></button>
+                <button class="link-btn" id="btn-copy-link" type="button" data-icon="share" data-i18n="share.copyLink"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="modal modal--complete" data-modal="complete" role="dialog" aria-modal="true" aria-labelledby="complete-title">
+        <div class="panel panel--parchment panel--result">
+          <div class="result__scene" id="complete-scene"></div>
+          <div class="result__inner">
+            <p class="eyebrow" id="complete-eyebrow"></p>
+            <h2 class="panel__title panel__title--ink" id="complete-title" data-i18n="complete.title"></h2>
+            <p class="panel__sub panel__sub--ink" data-i18n="complete.subtitle"></p>
+            <div class="stars" id="complete-stars"></div>
+            <div class="result__stats">
+              <div><span data-i18n="complete.score"></span><strong id="complete-score">0</strong></div>
+              <div><span data-i18n="complete.turns"></span><strong id="complete-turns">0</strong></div>
+              <div><span data-i18n="complete.time"></span><strong id="complete-time">0:00</strong></div>
+            </div>
+            <p class="result__badge" id="complete-badge" hidden data-i18n="complete.newBest"></p>
+            <div class="panel__actions">
+              <button class="btn btn--primary" id="btn-next" type="button" data-i18n="complete.next"></button>
+              <button class="btn btn--ghost-ink" id="btn-complete-chapters" type="button" data-i18n="complete.chapters"></button>
+              <button class="btn btn--quiet-ink" id="btn-complete-share" type="button" data-i18n="complete.share"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="modal modal--gameover" data-modal="gameover" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+        <div class="panel panel--dark panel--result">
+          <div class="result__scene" id="gameover-scene"></div>
+          <div class="result__inner">
+            <p class="eyebrow" id="gameover-reason"></p>
+            <h2 class="panel__title" id="gameover-title" data-i18n="gameover.title"></h2>
+            <p class="panel__sub" id="gameover-subtitle"></p>
+            <div class="gameover__lantern" data-art="lanternOut" role="img" data-i18n-aria="gameover.lanternAlt"></div>
+            <div class="result__stats">
+              <div><span data-i18n="gameover.score"></span><strong id="gameover-score">0</strong></div>
+              <div><span data-i18n="gameover.flipsStat"></span><strong id="gameover-flips">0</strong></div>
+            </div>
+            <div class="panel__actions">
+              <button class="btn btn--primary" id="btn-retry" type="button" data-i18n="gameover.retry"></button>
+              <button class="btn btn--ghost" id="btn-gameover-chapters" type="button" data-i18n="gameover.chapters"></button>
+              <button class="btn btn--quiet" id="btn-gameover-share" type="button" data-i18n="gameover.share"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="modal modal--victory" data-modal="victory" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+        <div class="panel panel--dark panel--result panel--victory">
+          <div class="result__scene" id="victory-scene"></div>
+          <div class="victory__crown" data-icon="crown"></div>
+          <div class="result__inner">
+            <p class="eyebrow" data-i18n="boss.duel"></p>
+            <h2 class="panel__title panel__title--gold" id="victory-title" data-i18n="victory.title"></h2>
+            <p class="panel__sub" data-i18n="victory.subtitle"></p>
+            <div class="stars stars--gold" id="victory-stars"></div>
+            <div class="result__stats">
+              <div><span data-i18n="victory.score"></span><strong id="victory-score">0</strong></div>
+              <div><span data-i18n="victory.pairs"></span><strong id="victory-pairs">0</strong></div>
+              <div><span data-i18n="victory.turns"></span><strong id="victory-turns">0</strong></div>
+            </div>
+            <div class="panel__actions">
+              <button class="btn btn--primary" id="btn-victory-share" type="button" data-i18n="victory.share"></button>
+              <button class="btn btn--ghost" id="btn-victory-again" type="button" data-i18n="victory.again"></button>
+              <button class="btn btn--quiet" id="btn-victory-chapters" type="button" data-i18n="victory.chapters"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="modal modal--boss" data-modal="boss" role="dialog" aria-modal="true" aria-labelledby="boss-title">
+        <div class="boss-intro">
+          <div class="boss-intro__art">
+            <div class="boss-intro__frame" data-art="framePortrait"></div>
+            <div class="boss-intro__portrait"><img id="boss-intro-img" alt="Head Chef Tanuki"></div>
+            <div class="boss-intro__embers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="boss-intro__copy">
+            <p class="eyebrow" data-i18n="boss.introTitle"></p>
+            <h2 class="boss-intro__name" id="boss-title" data-i18n="boss.name"></h2>
+            <p class="boss-intro__line" data-i18n="boss.line"></p>
+            <div class="boss-intro__seals"><span data-icon="crown"></span><span id="boss-intro-seals"></span></div>
+            <div class="panel__actions">
+              <button class="btn btn--primary btn--duel" id="btn-begin-duel" type="button" data-i18n="boss.begin"></button>
+              <button class="btn btn--quiet" id="btn-boss-back" type="button" data-i18n="common.back"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="modal modal--confirm" data-modal="confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <div class="panel panel--dark panel--confirm">
+          <h2 class="panel__title" id="confirm-title"></h2>
+          <p class="panel__sub" id="confirm-body"></p>
+          <div class="panel__actions">
+            <button class="btn btn--primary" id="btn-confirm-yes" type="button" data-i18n="common.confirm"></button>
+            <button class="btn btn--ghost" id="btn-confirm-no" type="button" data-i18n="common.cancel"></button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============================================================== DOMAIN -->
+    <section class="domain" id="domain-screen" hidden>
+      <div class="domain__bg" data-art="hero"></div>
+      <div class="domain__panel">
+        <span class="domain__mark" data-nigiri></span>
+        <h2 data-i18n="domain.title"></h2>
+        <p data-i18n="domain.body"></p>
+        <p class="domain__count" id="domain-countdown"></p>
+        <p class="domain__url">pipygames.com</p>
+      </div>
+    </section>
+
+    <div class="toast-root" id="toast-root" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
